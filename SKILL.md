@@ -10,6 +10,8 @@ description: Bound and verify small Git repository fixes when unrelated files, p
 1. Identify the expected behavior, proposed edit paths and targeted verification. Treat the path list as the task boundary; reading neighboring files for context does not authorize editing them.
 2. From the repository root, record a baseline with `git status --porcelain=v1 -uall`, `git diff --name-status`, and `git diff --cached --name-status`. For an already-modified target, capture both its worktree and staged hunks before touching it: run `git diff --no-ext-diff --no-textconv -U0 -- path/to/target` and the same command with `--cached`. Keep those baselines local to the task, never stage or send them. A path-level status does not show whether the original edit survived. If a task edit overlaps a user hunk and cannot be separated safely, stop at that file and explain the overlap. Do not stash, reset, checkout, or discard their work to get a clean baseline.
 
+For any pre-existing untracked target (`??` in `git status --porcelain=v1 -uall -- path/to/target`), ordinary Git diffs provide no content baseline. Do not edit it without explicit authorization for that file. If authorized, take a local read-only byte hash (or secure temporary copy if a hunk-level comparison is necessary) before changes and verify the authorized result against that baseline. Do not stage it just to make a diff. Treat other untracked files as user-owned; leave them untouched.
+
 ## During the fix
 
 - Prefer the smallest behavior change that satisfies the request. Do not propagate formatting, regenerate artifacts, change tests to make assertions weaker, or upgrade dependencies as cleanup.
